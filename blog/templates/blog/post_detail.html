@@ -1,0 +1,18 @@
+{# Use base.html as the page layout (header, CSS links, container) #}
+{% extends 'blog/base.html' %}
+
+{# Fill the "content" block defined in base.html #}
+{% block content %}
+    {# One article for the single post the view sent in the "post" variable #}
+    <article class="post">
+        {# Show the date only if the post has been published #}
+        {% if post.published_date %}
+            <time>published: {{ post.published_date }}</time>
+        {% endif %}
+        {# Show the title as plain text, with no link, since we're already on its page #}
+        <h2>{{ post.title }}</h2>
+        {# Show the post text; linebreaksbr turns line breaks into <br> tags #}
+        <p>{{ post.text|linebreaksbr }}</p>
+    </article>
+    <p><a href="{% url 'post_list' %}">&larr; Back to all posts</a></p>
+{% endblock %}

@@ -19,5 +19,6 @@ from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    # Send all other URLs to the blog app's urls.py
     path('', include('blog.urls')),
 ]

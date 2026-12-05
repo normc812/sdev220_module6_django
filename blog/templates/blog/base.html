@@ -1,17 +1,27 @@
+{# Load Django's static tag so {% static %} can build file paths #}
 {% load static %}
+<!DOCTYPE html>
 <html>
 <head>
-    <title>My Module 6 Django Project blog</title>
+    {# Text shown on the browser tab #}
+    <title>Django Girls blog</title>
+    {# Bootstrap CSS from a CDN, for the layout and default styles #}
     <link rel="stylesheet" href="//maxcdn.bootstrapcdn.com/bootstrap/3.2.0/css/bootstrap.min.css">
+    {# Your own CSS file, loaded after Bootstrap so it overrides Bootstrap's styles #}
     <link rel="stylesheet" href="{% static 'css/blog.css' %}">
 </head>
 <body>
+    {# Orange header bar that appears on every page #}
     <div class="page-header">
+        {# Clicking the title takes you back to the home page #}
         <h1><a href="/">My Blog</a></h1>
     </div>
+    {# Bootstrap container that holds the page content #}
     <div class="content container">
         <div class="row">
+            {# Column that takes 8 of Bootstrap's 12 columns #}
             <div class="col-md-8">
+                {# Child templates, such as post_list.html, insert their content here #}
                 {% block content %}
                 {% endblock %}
             </div>

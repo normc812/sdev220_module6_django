@@ -1,11 +1,21 @@
+{# Use base.html as the page layout (header, CSS links, container) #}
 {% extends 'blog/base.html' %}
 
+
+{# Fill the "content" block defined in base.html with this page's content #}
 {% block content %}
+    {# Loop over every post the view sent in the "posts" variable #}
     {% for post in posts %}
+    {# One article per post, styled by the .post class in blog.css #}
     <article class="post">
+        {# Show the date and time the post was published #}
         <time>published: {{ post.published_date }}</time>
-        <h2><a href="">{{ post.title }}</a></h2>
+        {# Show the title as a link to that post's detail page #}
+        <h2><a href="{% url 'post_detail' pk=post.pk %}">{{ post.title }}</a></h2>
+        {# Show the post text; linebreaksbr turns line breaks into <br> tags #}
         <p>{{ post.text|linebreaksbr }}</p>
     </article>
+    {# End of the loop: repeat for the next post #}
     {% endfor %}
+{# End of the content block #}
 {% endblock %}
