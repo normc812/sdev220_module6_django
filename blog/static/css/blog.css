@@ -54,3 +54,17 @@ h2 a:hover {
     font-size: 14pt;
     line-height: 1.5;
 }
+.top-menu, .top-menu:hover, .top-menu:visited {
+    float: right;
+    margin: 15px 0 0 20px;
+    color: #ffffff;
+}
+
+.top-menu svg {
+    width: 32px;
+    height: 32px;
+}
+
+.actions {
+    float: right;
+}

@@ -1,6 +1,8 @@
 from django.shortcuts import render, get_object_or_404, redirect   # tools to show pages, fetch one record, and send the browser elsewhere
 from django.utils import timezone                                  # for the current date and time
 from .models import Post                                           # the Post model
+# Import the form for creating and editing posts
+from .forms import PostForm
 
 def post_list(request):
     posts = Post.objects.filter(published_date__lte=timezone.now()).order_by('published_date')
@@ -14,3 +16,47 @@ def post_detail(request, pk):
     post = get_object_or_404(Post, pk=pk)
     # Send the post to the template as the variable "post"
     return render(request, 'blog/post_detail.html', {'post': post})
+
+# View for writing a new post
+def post_new(request):
+    # POST means the form was submitted
+    if request.method == "POST":
+        # Load the typed data into the form
+        form = PostForm(request.POST)
+        # Check that every required field is filled in
+        if form.is_valid():
+            # Build the post but don't save it yet
+            post = form.save(commit=False)
+            # Stamp the logged-in user as the author
+            post.author = request.user
+            # Publish it now (Card 3 removes this line)
+            post.published_date = timezone.now()
+            # Write it to the database
+            post.save()
+            # Go to the new post's page
+            return redirect('post_detail', pk=post.pk)
+    else:
+        # First visit: show a blank form
+        form = PostForm()
+    # Show the form page
+    return render(request, 'blog/post_edit.html', {'form': form})
+
+
+# View for editing an existing post
+def post_edit(request, pk):
+    # Get the post being edited, or show a 404 page
+    post = get_object_or_404(Post, pk=pk)
+    if request.method == "POST":
+        # instance=post means update this post instead of making a new one
+        form = PostForm(request.POST, instance=post)
+        if form.is_valid():
+            post = form.save(commit=False)
+            post.author = request.user
+            # Card 3 removes this line
+            post.published_date = timezone.now()
+            post.save()
+            return redirect('post_detail', pk=post.pk)
+    else:
+        # Show the form pre-filled with the current post
+        form = PostForm(instance=post)
+    return render(request, 'blog/post_edit.html', {'form': form})
