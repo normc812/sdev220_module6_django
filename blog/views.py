@@ -9,7 +9,6 @@ from .forms import PostForm, CommentForm
 # A lock that sends logged-out visitors to the login page
 from django.contrib.auth.decorators import login_required
 
-@login_required
 def post_list(request):
     posts = Post.objects.filter(published_date__lte=timezone.now()).order_by('published_date')
     return render(request, 'blog/post_list.html', {'posts': posts})
@@ -17,7 +16,7 @@ def post_list(request):
 
 # View for a single post; "pk" is the post's primary key (its ID number) from the URL
 # add a new view function called post_detail that takes the request and pk as parameters. Use get_object_or_404 to fetch the Post with that pk, or show a 404 "not found" page if it doesn't exist. Then, send the post to the template as the variable "post".
-@login_required
+
 def post_detail(request, pk):
     # Fetch the Post with that pk, or show a 404 "not found" page if it doesn't exist
     post = get_object_or_404(Post, pk=pk)
@@ -25,6 +24,8 @@ def post_detail(request, pk):
     return render(request, 'blog/post_detail.html', {'post': post})
 
 # View for writing a new post
+
+@login_required
 def post_new(request):
     # POST means the form was submitted
     if request.method == "POST":
@@ -70,6 +71,7 @@ def post_edit(request, pk):
     return render(request, 'blog/post_edit.html', {'form': form})
 
 # View listing drafts (posts with no publish date), oldest first
+@login_required
 def post_draft_list(request):
     posts = Post.objects.filter(published_date__isnull=True).order_by('created_date')
     return render(request, 'blog/post_draft_list.html', {'posts': posts})
