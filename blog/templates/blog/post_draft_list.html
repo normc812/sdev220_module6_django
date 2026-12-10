@@ -1,0 +1,15 @@
+{% extends 'blog/base.html' %}
+
+{% block content %}
+    {# Loop over every draft the view sent #}
+    {% for post in posts %}
+        <article class="post">
+            <time>created: {{ post.created_date|date:'d-m-Y' }}</time>
+            <h2><a href="{% url 'post_detail' pk=post.pk %}">{{ post.title }}</a></h2>
+            {# Show only the first 200 characters #}
+            <p>{{ post.text|truncatechars:200 }}</p>
+        </article>
+    {% empty %}
+        <p>No drafts.</p>
+    {% endfor %}
+{% endblock %}

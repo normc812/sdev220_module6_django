@@ -30,7 +30,7 @@ def post_new(request):
             # Stamp the logged-in user as the author
             post.author = request.user
             # Publish it now (Card 3 removes this line)
-            post.published_date = timezone.now()
+            # post.published_date = timezone.now()
             # Write it to the database
             post.save()
             # Go to the new post's page
@@ -53,10 +53,35 @@ def post_edit(request, pk):
             post = form.save(commit=False)
             post.author = request.user
             # Card 3 removes this line
-            post.published_date = timezone.now()
+            # post.published_date = timezone.now()
             post.save()
             return redirect('post_detail', pk=post.pk)
     else:
         # Show the form pre-filled with the current post
         form = PostForm(instance=post)
     return render(request, 'blog/post_edit.html', {'form': form})
+
+# View listing drafts (posts with no publish date), oldest first
+def post_draft_list(request):
+    posts = Post.objects.filter(published_date__isnull=True).order_by('created_date')
+    return render(request, 'blog/post_draft_list.html', {'posts': posts})
+
+
+# View that publishes one post
+def post_publish(request, pk):
+    post = get_object_or_404(Post, pk=pk)
+    # Only act on a form submit, never on a plain link
+    if request.method == 'POST':
+        # Use the publish() method from models.py
+        post.publish()
+    return redirect('post_detail', pk=pk)
+
+
+# View that deletes one post
+def post_remove(request, pk):
+    post = get_object_or_404(Post, pk=pk)
+    # Same safety check: only delete on a form submit
+    if request.method == 'POST':
+        post.delete()
+    # Back to the home page
+    return redirect('post_list')

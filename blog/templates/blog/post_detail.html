@@ -1,17 +1,27 @@
-{# Use base.html as the page layout (header, CSS links, container) #}
+{# Use base.html as the page layout #}
 {% extends 'blog/base.html' %}
 
-{# Fill the "content" block defined in base.html #}
 {% block content %}
-    {# One article for the single post the view sent in the "post" variable #}
     <article class="post">
-        {# Show the date only if the post has been published #}
+        {# Edit and delete buttons, only for a logged-in user #}
+        {% if user.is_authenticated %}
+            <aside class="actions">
+                <a class="btn btn-default" href="{% url 'post_edit' pk=post.pk %}">{% include './icons/pencil-fill.svg' %}</a>
+                {# Delete is a form so it sends a POST request #}
+                <form method="POST" action="{% url 'post_remove' pk=post.pk %}" style="display:inline">{% csrf_token %}
+                    <button type="submit" class="btn btn-default">{% include './icons/trash-fill.svg' %}</button>
+                </form>
+            </aside>
+        {% endif %}
+        {# Published posts show a date; drafts show a Publish button to a logged-in user #}
         {% if post.published_date %}
             <time>published: {{ post.published_date }}</time>
+        {% elif user.is_authenticated %}
+            <form method="POST" action="{% url 'post_publish' pk=post.pk %}">{% csrf_token %}
+                <button type="submit" class="btn btn-default">Publish</button>
+            </form>
         {% endif %}
-        {# Show the title as plain text, with no link, since we're already on its page #}
         <h2>{{ post.title }}</h2>
-        {# Show the post text; linebreaksbr turns line breaks into <br> tags #}
         <p>{{ post.text|linebreaksbr }}</p>
     </article>
     <p><a href="{% url 'post_list' %}">&larr; Back to all posts</a></p>
