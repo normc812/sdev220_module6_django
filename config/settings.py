@@ -132,3 +132,5 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+# After logging in, go to the home page
+LOGIN_REDIRECT_URL = '/'

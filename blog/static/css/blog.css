@@ -68,3 +68,8 @@ h2 a:hover {
 .actions {
     float: right;
 }
+#logout, #logout .btn-link {
+    color: #ffffff;
+    font-size: 15pt;
+    text-decoration: none;
+}

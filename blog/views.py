@@ -3,7 +3,10 @@ from django.utils import timezone                                  # for the cur
 from .models import Post                                           # the Post model
 # Import the form for creating and editing posts
 from .forms import PostForm
+# A lock that sends logged-out visitors to the login page
+from django.contrib.auth.decorators import login_required
 
+@login_required
 def post_list(request):
     posts = Post.objects.filter(published_date__lte=timezone.now()).order_by('published_date')
     return render(request, 'blog/post_list.html', {'posts': posts})
@@ -11,6 +14,7 @@ def post_list(request):
 
 # View for a single post; "pk" is the post's primary key (its ID number) from the URL
 # add a new view function called post_detail that takes the request and pk as parameters. Use get_object_or_404 to fetch the Post with that pk, or show a 404 "not found" page if it doesn't exist. Then, send the post to the template as the variable "post".
+@login_required
 def post_detail(request, pk):
     # Fetch the Post with that pk, or show a 404 "not found" page if it doesn't exist
     post = get_object_or_404(Post, pk=pk)
@@ -43,6 +47,7 @@ def post_new(request):
 
 
 # View for editing an existing post
+@login_required
 def post_edit(request, pk):
     # Get the post being edited, or show a 404 page
     post = get_object_or_404(Post, pk=pk)
@@ -68,6 +73,7 @@ def post_draft_list(request):
 
 
 # View that publishes one post
+@login_required
 def post_publish(request, pk):
     post = get_object_or_404(Post, pk=pk)
     # Only act on a form submit, never on a plain link
@@ -78,6 +84,7 @@ def post_publish(request, pk):
 
 
 # View that deletes one post
+@login_required
 def post_remove(request, pk):
     post = get_object_or_404(Post, pk=pk)
     # Same safety check: only delete on a form submit
