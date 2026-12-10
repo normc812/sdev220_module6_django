@@ -39,6 +39,34 @@ class Post(models.Model):
 
     # Controls how a Post is displayed as text,
     # for example in the admin and in the shell
+    
+        # Return only this post's approved comments
+    def approved_comments(self):
+        return self.comments.filter(approved_comment=True)
+    
     def __str__(self):
         # Show the post's title
         return self.title
+    
+    # Comment is a second model: each comment belongs to one post
+class Comment(models.Model):
+    # Link to the post; related_name lets a post use post.comments
+    # on_delete=CASCADE: deleting the post deletes its comments
+    post = models.ForeignKey('blog.Post', on_delete=models.CASCADE, related_name='comments')
+    # Commenter's name
+    author = models.CharField(max_length=200)
+    # The comment text
+    text = models.TextField()
+    # Filled in automatically with the current time
+    created_date = models.DateTimeField(default=timezone.now)
+    # Hidden from visitors until you approve it
+    approved_comment = models.BooleanField(default=False)
+
+    # Mark the comment approved and save it
+    def approve(self):
+        self.approved_comment = True
+        self.save()
+
+    # Show the comment text in the admin
+    def __str__(self):
+        return self.text

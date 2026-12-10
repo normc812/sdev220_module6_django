@@ -73,3 +73,6 @@ h2 a:hover {
     font-size: 15pt;
     text-decoration: none;
 }
+.comment {
+    margin: 20px 0px 20px 20px;
+}

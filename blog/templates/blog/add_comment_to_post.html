@@ -1,0 +1,11 @@
+{# Use base.html as the page layout #}
+{% extends 'blog/base.html' %}
+
+{% block content %}
+    <h2>New comment</h2>
+    {# POST sends the comment to the view; csrf_token is the security seal #}
+    <form method="POST" class="post-form">{% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="save btn btn-default">Send</button>
+    </form>
+{% endblock %}

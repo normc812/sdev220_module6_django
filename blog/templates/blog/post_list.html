@@ -14,6 +14,8 @@
         <h2><a href="{% url 'post_detail' pk=post.pk %}">{{ post.title }}</a></h2>  # changed the url to use the post_detail view with the post's primary key
         {# Show the post text; linebreaksbr turns line breaks into <br> tags #}
         <p>{{ post.text|linebreaksbr }}</p>
+        {# Count of approved comments, linked to the post #}
+        <a href="{% url 'post_detail' pk=post.pk %}">Comments: {{ post.approved_comments.count }}</a>
     </article>
     {# End of the loop: repeat for the next post #}
     {% endfor %}

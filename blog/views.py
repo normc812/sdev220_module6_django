@@ -1,8 +1,11 @@
 from django.shortcuts import render, get_object_or_404, redirect   # tools to show pages, fetch one record, and send the browser elsewhere
 from django.utils import timezone                                  # for the current date and time
-from .models import Post                                           # the Post model
+
+from .models import Post, Comment                                  # the Post and Comment models
+
 # Import the form for creating and editing posts
-from .forms import PostForm
+from .forms import PostForm, CommentForm
+
 # A lock that sends logged-out visitors to the login page
 from django.contrib.auth.decorators import login_required
 
@@ -92,3 +95,38 @@ def post_remove(request, pk):
         post.delete()
     # Back to the home page
     return redirect('post_list')
+
+# View where a visitor writes a comment on one post
+def add_comment_to_post(request, pk):
+    post = get_object_or_404(Post, pk=pk)
+    if request.method == "POST":
+        form = CommentForm(request.POST)
+        if form.is_valid():
+            # Build the comment without saving yet
+            comment = form.save(commit=False)
+            # Attach it to this post
+            comment.post = post
+            comment.save()
+            return redirect('post_detail', pk=post.pk)
+    else:
+        # First visit: show a blank comment form
+        form = CommentForm()
+    return render(request, 'blog/add_comment_to_post.html', {'form': form})
+
+
+# Approve a comment (logged-in users only)
+@login_required
+def comment_approve(request, pk):
+    comment = get_object_or_404(Comment, pk=pk)
+    comment.approve()
+    return redirect('post_detail', pk=comment.post.pk)
+
+
+# Delete a comment (logged-in users only)
+@login_required
+def comment_remove(request, pk):
+    comment = get_object_or_404(Comment, pk=pk)
+    # Remember the post before the comment is deleted
+    post_pk = comment.post.pk
+    comment.delete()
+    return redirect('post_detail', pk=post_pk)

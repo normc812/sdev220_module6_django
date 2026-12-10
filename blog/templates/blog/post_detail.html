@@ -24,5 +24,27 @@
         <h2>{{ post.title }}</h2>
         <p>{{ post.text|linebreaksbr }}</p>
     </article>
+    <hr>
+    {# Button anyone can use to write a comment #}
+    <a class="btn btn-default" href="{% url 'add_comment_to_post' pk=post.pk %}">Add comment</a>
+    {% for comment in post.comments.all %}
+        {# Visitors see approved comments; a logged-in user sees all of them #}
+        {% if user.is_authenticated or comment.approved_comment %}
+            <div class="comment">
+                <div class="date">
+                    {{ comment.created_date }}
+                    {# Remove and approve buttons for comments still waiting #}
+                    {% if not comment.approved_comment %}
+                        <a class="btn btn-default" href="{% url 'comment_remove' pk=comment.pk %}">{% include './icons/hand-thumbs-down.svg' %}</a>
+                        <a class="btn btn-default" href="{% url 'comment_approve' pk=comment.pk %}">{% include './icons/hand-thumbs-up.svg' %}</a>
+                    {% endif %}
+                </div>
+                <strong>{{ comment.author }}</strong>
+                <p>{{ comment.text|linebreaks }}</p>
+            </div>
+        {% endif %}
+    {% empty %}
+        <p>No comments here yet :(</p>
+    {% endfor %}
     <p><a href="{% url 'post_list' %}">&larr; Back to all posts</a></p>
 {% endblock %}
