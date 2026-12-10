@@ -11,7 +11,7 @@
         {# Show the date and time the post was published #}
         <time>published: {{ post.published_date }}</time>
         {# Show the title as a link to that post's detail page #}
-        <h2><a href="{% url 'post_detail' pk=post.pk %}">{{ post.title }}</a></h2>
+        <h2><a href="{% url 'post_detail' pk=post.pk %}">{{ post.title }}</a></h2>  # changed the url to use the post_detail view with the post's primary key
         {# Show the post text; linebreaksbr turns line breaks into <br> tags #}
         <p>{{ post.text|linebreaksbr }}</p>
     </article>
